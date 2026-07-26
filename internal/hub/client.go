@@ -2,27 +2,32 @@ package hub
 
 import (
 	"context"
-	"github.com/coder/websocket"
 	"time"
+
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 )
 
 type Client struct {
 	conn *websocket.Conn
-	send chan []byte
+	send chan OutgoingMessage
 }
 
 func NewClient(conn *websocket.Conn) *Client {
 	return &Client{
 		conn: conn,
-		send: make(chan []byte, 16),
+		send: make(chan OutgoingMessage, 16),
 	}
 }
 
 func (c *Client) WritePump() {
-	for msg := range c.send {
+	for out := range c.send {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		c.conn.Write(ctx, websocket.MessageText, msg)
+		err := wsjson.Write(ctx, c.conn, out)
 		cancel()
+		if err != nil {
+			return
+		}
 	}
 }
 
@@ -33,10 +38,17 @@ func (c *Client) ReadPump(h *Hub) {
 	}()
 
 	for {
-		_, msg, err := c.conn.Read(context.Background())
+		var in IncomingMessage
+		err := wsjson.Read(context.Background(), c.conn, &in)
 		if err != nil {
 			return
 		}
-		h.Broadcast(msg)
+
+		out := OutgoingMessage{
+			Content:   in.Content,
+			Timestamp: time.Now(),
+		}
+
+		h.Broadcast(out)
 	}
 }
