@@ -2,6 +2,7 @@ package hub
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/coder/websocket"
@@ -44,11 +45,11 @@ func (c *Client) ReadPump(h *Hub) {
 			return
 		}
 
-		out := OutgoingMessage{
-			Content:   in.Content,
-			Timestamp: time.Now(),
+		out, err := h.SaveMessage(in)
+		if err != nil {
+			fmt.Printf("failed to save message: %v", err)
+			continue
 		}
-
 		h.Broadcast(out)
 	}
 }

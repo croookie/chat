@@ -1,14 +1,22 @@
 package hub
 
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
 type Hub struct {
+	pool       *pgxpool.Pool
 	clients    map[*Client]bool
 	register   chan *Client
 	unregister chan *Client
 	broadcast  chan OutgoingMessage
 }
 
-func New() *Hub {
+func New(pool *pgxpool.Pool) *Hub {
 	return &Hub{
+		pool:       pool,
 		clients:    make(map[*Client]bool),
 		register:   make(chan *Client),
 		unregister: make(chan *Client),
@@ -44,4 +52,18 @@ func (h *Hub) Unregister(c *Client) {
 
 func (h *Hub) Broadcast(out OutgoingMessage) {
 	h.broadcast <- out
+}
+
+func (h *Hub) SaveMessage(in IncomingMessage) (OutgoingMessage, error) {
+	var out OutgoingMessage
+	out.Content = in.Content
+
+	err := h.pool.QueryRow(context.Background(),
+		`INSERT INTO chatapp.messages (content)
+		VALUES ($1)
+		RETURNING id, created_at`,
+		in.Content,
+	).Scan(&out.Id, &out.Timestamp)
+
+	return out, err
 }
