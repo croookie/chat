@@ -10,14 +10,16 @@ import (
 )
 
 type Client struct {
-	conn *websocket.Conn
-	send chan OutgoingMessage
+	userID string
+	conn   *websocket.Conn
+	send   chan OutgoingMessage
 }
 
-func NewClient(conn *websocket.Conn) *Client {
+func NewClient(userID string, conn *websocket.Conn) *Client {
 	return &Client{
-		conn: conn,
-		send: make(chan OutgoingMessage, 16),
+		userID: userID,
+		conn:   conn,
+		send:   make(chan OutgoingMessage, 16),
 	}
 }
 

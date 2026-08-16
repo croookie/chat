@@ -1,15 +1,17 @@
 package router
 
 import (
+	"net/http"
+
 	"github.com/croookie/chatapp/internal/chat"
 	"github.com/croookie/chatapp/internal/hub"
-	"net/http"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func New(h *hub.Hub) *http.ServeMux {
+func New(h *hub.Hub, pool *pgxpool.Pool) *http.ServeMux {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/chat", chat.NewHandler(h))
+	mux.HandleFunc("/chat", chat.NewHandler(h, pool))
 
 	return mux
 }

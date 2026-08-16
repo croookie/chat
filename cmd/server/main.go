@@ -30,6 +30,6 @@ func main() {
 	h := hub.New(pool)
 	go h.Run()
 
-	http.ListenAndServe(":8080", router.New(h))
+	http.ListenAndServe(":8080", router.New(h, pool))
 
 }

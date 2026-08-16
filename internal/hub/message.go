@@ -1,6 +1,26 @@
 package hub
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
+
+type Op int
+
+const (
+	Unknown Op = iota
+	Auth
+	Message
+)
+
+type Envelope struct {
+	Op      Op              `json:"op"`
+	Payload json.RawMessage `json:"payload"`
+}
+
+type AuthPayload struct {
+	Token string `json:"token"`
+}
 
 type IncomingMessage struct {
 	Content string `json:"content"`
