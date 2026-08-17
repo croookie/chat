@@ -47,7 +47,7 @@ func (c *Client) ReadPump(h *Hub) {
 			return
 		}
 
-		out, err := h.SaveMessage(in)
+		out, err := h.SaveMessage(in, c.userID)
 		if err != nil {
 			fmt.Printf("failed to save message: %v", err)
 			continue

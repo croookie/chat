@@ -54,15 +54,16 @@ func (h *Hub) Broadcast(out OutgoingMessage) {
 	h.broadcast <- out
 }
 
-func (h *Hub) SaveMessage(in IncomingMessage) (OutgoingMessage, error) {
+func (h *Hub) SaveMessage(in IncomingMessage, authorID string) (OutgoingMessage, error) {
 	var out OutgoingMessage
 	out.Content = in.Content
+	out.AuthorID = authorID
 
 	err := h.pool.QueryRow(context.Background(),
-		`INSERT INTO chatapp.messages (content)
-		VALUES ($1)
+		`INSERT INTO chatapp.messages (content, author_id)
+		VALUES ($1, $2)
 		RETURNING id, created_at`,
-		in.Content,
+		in.Content, authorID,
 	).Scan(&out.Id, &out.Timestamp)
 
 	return out, err
