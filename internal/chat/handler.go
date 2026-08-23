@@ -53,6 +53,8 @@ func NewHandler(h *hub.Hub, pool *pgxpool.Pool) http.HandlerFunc {
 		c := hub.NewClient(userID, conn)
 		h.Register(c)
 
+		fmt.Printf("user %v successfully authenticated in /chat", userID)
+
 		go c.WritePump()
 		c.ReadPump(h)
 	}
